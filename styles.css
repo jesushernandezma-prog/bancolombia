@@ -751,3 +751,247 @@ body { display: flex; justify-content: center; }
 #qr-reader.hidden {
     display: none !important;
 }
+/* =========================================================
+   ESTILO MINIMALISTA BANCOLOMBIA: BOTÓN Y PANTALLA QR
+   ========================================================= */
+
+/* 1. BOTÓN "ESCANEAR QR" */
+#open-qr-btn {
+    background-color: #FDDA24;
+    color: #2C2A29;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 22px;
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(44, 42, 41, 0.08);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#open-qr-btn:active {
+    background-color: #F2CF1D;
+    transform: scale(0.97);
+}
+
+/* 2. PANTALLA COMPLETA DEL ESCÁNER Y PAGO */
+@keyframes qrSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.qr-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: #F7F7F7;
+    color: #2C2A29;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px 28px;
+    overflow-y: auto;
+    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    animation: qrSlideUp 0.22s ease-out;
+}
+
+.qr-modal.hidden {
+    display: none !important;
+}
+
+/* Encabezado limpio */
+.qr-header {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.qr-header h3 {
+    font-family: 'Plus Jakarta Sans', 'Open Sans', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #2C2A29;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+
+#close-qr-btn {
+    background: transparent;
+    color: #2C2A29;
+    border: 1px solid #D4D4D4;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+#close-qr-btn:active {
+    background-color: #EAEAEA;
+}
+
+/* Visor de cámara minimalista */
+#qr-reader {
+    width: 100%;
+    max-width: 340px;
+    margin: 12px auto;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #1A1A1A;
+    border: 2px solid #FDDA24;
+    box-shadow: 0 8px 24px rgba(44, 42, 41, 0.12);
+}
+
+#qr-reader.hidden {
+    display: none !important;
+}
+
+/* Tarjeta blanca para Confirmación y Comprobante */
+.qr-result-box {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid #EAEAEA;
+    box-shadow: 0 4px 16px rgba(44, 42, 41, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+    animation: qrSlideUp 0.22s ease-out;
+}
+
+.qr-result-box.hidden {
+    display: none !important;
+}
+
+/* Etiqueta superior sutil */
+.qr-badge {
+    align-self: flex-start;
+    background-color: #FFF8D6;
+    color: #2C2A29;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+}
+
+/* Grupos de datos */
+.qr-info-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F0F0F0;
+}
+
+.qr-info-group:last-of-type {
+    border-bottom: none;
+    padding-bottom: 4px;
+}
+
+.qr-label {
+    font-size: 0.78rem;
+    color: #6B6B6B;
+    font-weight: 600;
+    margin: 0;
+}
+
+.qr-result-box strong {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #2C2A29;
+    word-break: break-word;
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Campo para monto y nombre editable */
+.qr-amount-input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #D4D4D4;
+    background-color: #FFFFFF;
+    color: #2C2A29;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums lining-nums;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.qr-amount-input:focus {
+    border-color: #2C2A29;
+    box-shadow: 0 0 0 3px rgba(253, 218, 36, 0.35);
+}
+
+/* Botones principales y secundarios */
+.qr-confirm-btn {
+    margin-top: 6px;
+    width: 100%;
+    background-color: #FDDA24;
+    color: #2C2A29;
+    border: none;
+    border-radius: 999px;
+    padding: 14px;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.qr-confirm-btn:active {
+    background-color: #F2CF1D;
+    transform: scale(0.98);
+}
+
+.qr-secondary-btn {
+    width: 100%;
+    background-color: transparent;
+    color: #2C2A29;
+    border: 1px solid #2C2A29;
+    border-radius: 999px;
+    padding: 12px;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.qr-secondary-btn:active {
+    background-color: #F2F2F2;
+}
+
+/* Nota inferior discreta */
+.qr-note {
+    text-align: center;
+    color: #7A7A7A;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    max-width: 340px;
+    margin: auto auto 0;
+    padding-top: 20px;
+}
