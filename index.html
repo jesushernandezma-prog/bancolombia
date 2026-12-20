@@ -17,7 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <!-- Librería para escanear códigos QR con la cámara -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
@@ -121,6 +123,15 @@ BANCOLOMBIA
                         <div class="tile-icon">💳</div>
                         <span>Tarjeta</span>
                     </button>
+                    <button id="open-qr-btn" class="action-btn">
+        <span>Escanear QR</span>
+    </button>
+
+                    <!-- Busca tu contenedor de botones rápidos -->
+<div class="actions-grid"> <!-- o el nombre de tu clase -->
+
+    
+</div>
                 </div>
             </div>
 
@@ -471,7 +482,69 @@ BANCOLOMBIA
     <!-- Toast -->
     <div id="toast" class="toast"></div>
 </div>
+<!-- Modal Escáner QR y Ventana de Pago (Solo Simulación) -->
+<div id="qr-modal" class="qr-modal hidden">
+    <div class="qr-header">
+        <h3 id="qr-header-title">Escanear código QR</h3>
+        <button id="close-qr-btn" type="button">Cerrar</button>
+    </div>
 
+    <!-- Paso 1: Visor de la cámara -->
+    <div id="qr-reader"></div>
+
+    <!-- Paso 2: Ventana completa con datos del titular + campo para escribir el valor -->
+    <div id="qr-result-box" class="qr-result-box hidden">
+        <span class="qr-badge">Simulación · Sin envío real</span>
+
+        <div class="qr-info-group">
+            <p class="qr-label">Titular / Comercio:</p>
+            <strong id="qr-dest-name">--</strong>
+        </div>
+
+        <div class="qr-info-group">
+            <p class="qr-label">Llave / Usuario / Token:</p>
+            <strong id="qr-dest-key">--</strong>
+        </div>
+
+        <div class="qr-info-group">
+            <label for="qr-input-amount" class="qr-label">¿Cuánto vas a transferir? (COP)</label>
+            <input
+                type="number"
+                id="qr-input-amount"
+                class="qr-amount-input"
+                placeholder="0"
+                min="1"
+                inputmode="numeric"
+            />
+        </div>
+
+        <button id="qr-pay-btn" type="button" class="qr-confirm-btn">
+            Realizar transferencia simulada
+        </button>
+        <button id="qr-rescan-btn" type="button" class="qr-secondary-btn">
+            Escanear otro QR
+        </button>
+    </div>
+
+    <!-- Paso 3: Comprobante instantáneo de simulación -->
+    <div id="qr-receipt-box" class="qr-result-box hidden">
+        <span class="qr-badge">¡Transferencia simulada exitosa!</span>
+        <p class="qr-label">Enviado a:</p>
+        <strong id="qr-receipt-name">--</strong>
+        <p class="qr-label">Llave / Destino:</p>
+        <strong id="qr-receipt-key">--</strong>
+        <p class="qr-label">Valor:</p>
+        <strong id="qr-receipt-amount">$ 0</strong>
+
+        <button id="qr-done-btn" type="button" class="qr-confirm-btn">
+            Listo
+        </button>
+    </div>
+
+    <p class="qr-note">
+        Apunta la cámara al código QR de un comercio, llave o usuario. No se realizará ningún movimiento de dinero real.
+    </p>
+</div>
 <script src="script.js"></script>
 </body>
 </html>
