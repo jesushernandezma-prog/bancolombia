@@ -515,483 +515,119 @@ body { display: flex; justify-content: center; }
     text-align: center;
     min-height: 18px;
 }
-/* =========================================================
-   1. APARIENCIA DEL BOTÓN "ESCANEAR QR"
-   ========================================================= */
-#open-qr-btn {
-    background: linear-gradient(135deg, #FDDA24 0%, #F5C400 100%);
+/* ===== COMPROBANTE ESTILO BANCOLOMBIA ===== */
+.bc-receipt-card {
+    background: #FFFFFF;
     color: #2C2A29;
-    border: none;
-    border-radius: 16px;
-    padding: 13px 18px;
-    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 0.94rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    cursor: pointer;
-    box-shadow: 0 6px 16px rgba(253, 218, 36, 0.28);
-    transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
-    -webkit-tap-highlight-color: transparent;
+    border-radius: 18px;
+    padding: 28px 20px 22px;
+    gap: 16px;
+    border: 1px solid #EAEAEA;
+    box-shadow: 0 6px 24px rgba(44, 42, 41, 0.08);
 }
 
-#open-qr-btn:hover {
-    box-shadow: 0 8px 20px rgba(253, 218, 36, 0.36);
-}
-
-#open-qr-btn:active {
-    transform: scale(0.96);
-    opacity: 0.92;
-}
-
-/* =========================================================
-   2. VENTANA EMERGENTE (MODAL) AL ESCANEAR Y AL APARECER
-   ========================================================= */
-@keyframes qrFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(16px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.qr-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: rgba(20, 19, 18, 0.96);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: #FFFFFF;
+.bc-receipt-top {
     display: flex;
     flex-direction: column;
-    padding: 20px 18px 28px;
-    overflow-y: auto;
-    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    animation: qrFadeIn 0.24s ease-out;
-}
-
-.qr-modal.hidden {
-    display: none !important;
-}
-
-/* Encabezado de la ventana emergente */
-.qr-header {
-    width: 100%;
-    max-width: 380px;
-    margin: 0 auto 14px;
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-}
-
-.qr-header h3 {
-    font-family: 'Plus Jakarta Sans', 'Open Sans', sans-serif;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #FFFFFF;
-    margin: 0;
-}
-
-#close-qr-btn {
-    background: rgba(255, 255, 255, 0.1);
-    color: #FDDA24;
-    border: 1px solid rgba(253, 218, 36, 0.35);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.15s ease;
-}
-
-#close-qr-btn:active {
-    background: rgba(255, 255, 255, 0.18);
-    transform: scale(0.95);
-}
-
-/* Visor de la cámara */
-#qr-reader {
-    width: 100%;
-    max-width: 360px;
-    margin: 8px auto;
-    border-radius: 20px;
-    overflow: hidden;
-    border: 2px solid #FDDA24;
-    background: #000000;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-}
-
-/* Tarjeta emergente del resultado al detectar un QR */
-.qr-result-box {
-    width: 100%;
-    max-width: 360px;
-    margin: 16px auto 0;
-    padding: 20px;
-    background: #2C2A29;
-    border: 1px solid rgba(253, 218, 36, 0.25);
-    border-radius: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-    animation: qrFadeIn 0.25s ease-out;
-}
-
-.qr-result-box.hidden {
-    display: none !important;
-}
-
-.qr-badge {
-    align-self: flex-start;
-    background: rgba(253, 218, 36, 0.16);
-    color: #FDDA24;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 6px;
-    letter-spacing: 0.01em;
-}
-
-.qr-label {
-    font-size: 0.78rem;
-    color: #B5B5B5;
-    margin: 8px 0 0;
-}
-
-.qr-result-box strong {
-    font-size: 1.02rem;
-    font-weight: 700;
-    color: #FFFFFF;
-    word-break: break-word;
-    font-variant-numeric: tabular-nums lining-nums;
-}
-
-/* Botones dentro de la ventana de resultado */
-.qr-confirm-btn {
-    margin-top: 16px;
-    background: #FDDA24;
-    color: #2C2A29;
-    border: none;
-    border-radius: 999px;
-    padding: 13px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.qr-confirm-btn:active {
-    transform: scale(0.97);
-    opacity: 0.92;
-}
-
-.qr-secondary-btn {
-    margin-top: 8px;
-    background: transparent;
-    color: #FDDA24;
-    border: 1px solid #FDDA24;
-    border-radius: 999px;
-    padding: 11px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.15s ease;
-}
-
-.qr-secondary-btn:active {
-    background: rgba(253, 218, 36, 0.12);
-    transform: scale(0.97);
-}
-
-/* Nota informativa inferior */
-.qr-note {
     text-align: center;
-    color: #A1A1AA;
-    font-size: 0.79rem;
-    line-height: 1.4;
-    max-width: 340px;
-    margin: auto auto 0;
-    padding-top: 18px;
-}
-.qr-info-group {
-    display: flex;
-    flex-direction: column;
     gap: 4px;
-    margin-bottom: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed #DCDCDC;
 }
 
-.qr-amount-input {
-    width: 100%;
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1.5px solid rgba(253, 218, 36, 0.5);
-    background: #1C1B1A;
-    color: #FFFFFF;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums lining-nums;
-    outline: none;
-    box-sizing: border-box;
-}
-
-.qr-amount-input:focus {
-    border-color: #FDDA24;
-    box-shadow: 0 0 0 3px rgba(253, 218, 36, 0.18);
-}
-
-#qr-reader.hidden {
-    display: none !important;
-}
-/* =========================================================
-   ESTILO MINIMALISTA BANCOLOMBIA: BOTÓN Y PANTALLA QR
-   ========================================================= */
-
-/* 1. BOTÓN "ESCANEAR QR" */
-#open-qr-btn {
+.bc-check-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
     background-color: #FDDA24;
-    color: #2C2A29;
-    border: none;
-    border-radius: 999px;
-    padding: 13px 22px;
-    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 0.92rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(44, 42, 41, 0.08);
-    transition: background-color 0.15s ease, transform 0.15s ease;
-    -webkit-tap-highlight-color: transparent;
+    margin-bottom: 8px;
+    box-shadow: 0 4px 12px rgba(253, 218, 36, 0.35);
 }
 
-#open-qr-btn:active {
-    background-color: #F2CF1D;
-    transform: scale(0.97);
-}
-
-/* 2. PANTALLA COMPLETA DEL ESCÁNER Y PAGO */
-@keyframes qrSlideUp {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.qr-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background-color: #F7F7F7;
-    color: #2C2A29;
-    display: flex;
-    flex-direction: column;
-    padding: 20px 20px 28px;
-    overflow-y: auto;
-    font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    animation: qrSlideUp 0.22s ease-out;
-}
-
-.qr-modal.hidden {
-    display: none !important;
-}
-
-/* Encabezado limpio */
-.qr-header {
-    width: 100%;
-    max-width: 400px;
-    margin: 0 auto 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.qr-header h3 {
-    font-family: 'Plus Jakarta Sans', 'Open Sans', sans-serif;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #2C2A29;
+.bc-receipt-title {
     margin: 0;
+    font-family: 'Plus Jakarta Sans', 'Open Sans', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #2C2A29;
     letter-spacing: -0.02em;
 }
 
-#close-qr-btn {
-    background: transparent;
-    color: #2C2A29;
-    border: 1px solid #D4D4D4;
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 0.82rem;
+.bc-receipt-subtitle {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
     font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
+    color: #4A4A4A;
+    font-variant-numeric: tabular-nums lining-nums;
 }
 
-#close-qr-btn:active {
-    background-color: #EAEAEA;
+.bc-receipt-date {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #7A7A7A;
 }
 
-/* Visor de cámara minimalista */
-#qr-reader {
-    width: 100%;
-    max-width: 340px;
-    margin: 12px auto;
-    border-radius: 20px;
-    overflow: hidden;
-    background: #1A1A1A;
-    border: 2px solid #FDDA24;
-    box-shadow: 0 8px 24px rgba(44, 42, 41, 0.12);
-}
-
-#qr-reader.hidden {
-    display: none !important;
-}
-
-/* Tarjeta blanca para Confirmación y Comprobante */
-.qr-result-box {
-    width: 100%;
-    max-width: 400px;
-    margin: 0 auto;
-    padding: 24px 20px;
-    background-color: #FFFFFF;
-    border-radius: 16px;
-    border: 1px solid #EAEAEA;
-    box-shadow: 0 4px 16px rgba(44, 42, 41, 0.05);
+.bc-receipt-amount-box {
+    background-color: #F7F7F7;
+    border-radius: 12px;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    box-sizing: border-box;
-    animation: qrSlideUp 0.22s ease-out;
+    align-items: center;
+    gap: 2px;
 }
 
-.qr-result-box.hidden {
-    display: none !important;
+.bc-receipt-amount {
+    font-family: 'Plus Jakarta Sans', 'Open Sans', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #2C2A29 !important;
+    font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Etiqueta superior sutil */
-.qr-badge {
-    align-self: flex-start;
-    background-color: #FFF8D6;
-    color: #2C2A29;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 4px;
-}
-
-/* Grupos de datos */
-.qr-info-group {
+.bc-receipt-details {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding-bottom: 12px;
+    gap: 12px;
+    padding: 4px 2px;
+}
+
+.bc-receipt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 10px;
     border-bottom: 1px solid #F0F0F0;
 }
 
-.qr-info-group:last-of-type {
+.bc-receipt-row:last-child {
     border-bottom: none;
-    padding-bottom: 4px;
+    padding-bottom: 0;
 }
 
-.qr-label {
-    font-size: 0.78rem;
+.bc-receipt-label {
+    font-size: 0.8rem;
     color: #6B6B6B;
-    font-weight: 600;
-    margin: 0;
+    font-weight: 500;
+    flex-shrink: 0;
 }
 
-.qr-result-box strong {
-    font-size: 0.98rem;
+.bc-receipt-value {
+    font-size: 0.88rem;
     font-weight: 700;
     color: #2C2A29;
+    text-align: right;
     word-break: break-word;
-    font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Campo para monto y nombre editable */
-.qr-amount-input {
-    width: 100%;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid #D4D4D4;
-    background-color: #FFFFFF;
-    color: #2C2A29;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 1.35rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums lining-nums;
-    outline: none;
-    box-sizing: border-box;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.qr-amount-input:focus {
-    border-color: #2C2A29;
-    box-shadow: 0 0 0 3px rgba(253, 218, 36, 0.35);
-}
-
-/* Botones principales y secundarios */
-.qr-confirm-btn {
-    margin-top: 6px;
-    width: 100%;
-    background-color: #FDDA24;
-    color: #2C2A29;
-    border: none;
-    border-radius: 999px;
-    padding: 14px;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.15s ease, transform 0.15s ease;
-}
-
-.qr-confirm-btn:active {
-    background-color: #F2CF1D;
-    transform: scale(0.98);
-}
-
-.qr-secondary-btn {
-    width: 100%;
-    background-color: transparent;
-    color: #2C2A29;
-    border: 1px solid #2C2A29;
-    border-radius: 999px;
-    padding: 12px;
-    font-family: 'Open Sans', sans-serif;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
-}
-
-.qr-secondary-btn:active {
-    background-color: #F2F2F2;
-}
-
-/* Nota inferior discreta */
-.qr-note {
+.bc-receipt-sim-note {
     text-align: center;
-    color: #7A7A7A;
-    font-size: 0.76rem;
-    line-height: 1.45;
-    max-width: 340px;
-    margin: auto auto 0;
-    padding-top: 20px;
+    font-size: 0.72rem;
+    color: #9A9A9A;
+    margin: 2px 0 0;
 }

@@ -443,7 +443,7 @@ BANCOLOMBIA
                 <div class="bc-receipt-section">
                     <span class="bc-sec-label">Producto origen</span>
                     <div class="bc-row"><span>Cuenta / origen</span><strong id="rec-origin">Cuenta de Ahorros **** 4821</strong></div>
-                    <div class="bc-row"><span>Titular</span><strong>Jesús H.M</strong></div>
+                    <div class="bc-row"><span>Titular</span><strong>72302560</strong></div>
                 </div>
 
                 <div class="bc-receipt-divider"></div>
@@ -451,7 +451,7 @@ BANCOLOMBIA
                 <div class="bc-receipt-section">
                     <span class="bc-sec-label">Producto destino</span>
                     <div class="bc-row"><span>Para</span><strong id="rec-recipient">-</strong></div>
-                    <div class="bc-row"><span>Descripción</span><strong id="rec-note">-</strong></div>
+                    
                     <div class="bc-row"><span>Costo de la transacción</span><strong class="bc-free">$ 0,00</strong></div>
                 </div>
 
@@ -532,44 +532,54 @@ BANCOLOMBIA
         </button>
     </div>
 
-    <!-- Paso 3: Comprobante completo de pago -->
-    <div id="qr-receipt-box" class="qr-result-box hidden">
-        <span class="qr-badge">¡Transferencia exitosa!</span>
-
-        <div class="qr-info-group">
-            <p class="qr-label">Comprobante No.</p>
-            <strong id="qr-receipt-ref">--</strong>
+   <!-- Paso 3: Comprobante estilo Bancolombia (Solo Simulación) -->
+    <div id="qr-receipt-box" class="qr-result-box bc-receipt-card hidden">
+        <!-- Encabezado de éxito -->
+        <div class="bc-receipt-top">
+            <div class="bc-check-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#2C2A29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <h4 class="bc-receipt-title">¡Transferencia exitosa!</h4>
+            <p class="bc-receipt-subtitle">Comprobante No. <span id="qr-receipt-ref">--</span></p>
+            <p class="bc-receipt-date" id="qr-receipt-date">--</p>
         </div>
 
-        <div class="qr-info-group">
-            <p class="qr-label">Fecha y hora:</p>
-            <strong id="qr-receipt-date">--</strong>
+        <!-- Bloque de valor -->
+        <div class="bc-receipt-amount-box">
+            <span class="bc-receipt-label">Valor transferido</span>
+            <strong id="qr-receipt-amount" class="bc-receipt-amount">$ 0</strong>
         </div>
 
-        <div class="qr-info-group">
-            <p class="qr-label">Enviado a:</p>
-            <strong id="qr-receipt-name">--</strong>
+        <!-- Detalles de la transacción -->
+        <div class="bc-receipt-details">
+            <div class="bc-receipt-row">
+                <span class="bc-receipt-label">Producto destino</span>
+                <strong id="qr-receipt-name" class="bc-receipt-value">--</strong>
+            </div>
+
+            <div class="bc-receipt-row">
+                <span class="bc-receipt-label">Llave / Número</span>
+                <strong id="qr-receipt-key" class="bc-receipt-value">--</strong>
+            </div>
+
+            <div class="bc-receipt-row">
+                <span class="bc-receipt-label">Tipo de operación</span>
+                <strong class="bc-receipt-value">Transferencia QR</strong>
+            </div>
+
+            <div class="bc-receipt-row">
+                <span class="bc-receipt-label">Costo de la transacción</span>
+                <strong class="bc-receipt-value">$ 0</strong>
+            </div>
         </div>
 
-        <div class="qr-info-group">
-            <p class="qr-label">Llave / Destino:</p>
-            <strong id="qr-receipt-key">--</strong>
-        </div>
+        <!-- Aviso discreto de simulación -->
+        <p class="bc-receipt-sim-note">Simulación educativa · Sin movimiento real</p>
 
-        <div class="qr-info-group">
-            <p class="qr-label">Valor transferido:</p>
-            <strong id="qr-receipt-amount" style="color: #FDDA24; font-size: 1.3rem;">$ 0</strong>
-        </div>
-
+        <!-- Botón de cierre -->
         <button id="qr-done-btn" type="button" class="qr-confirm-btn">
             Listo
         </button>
     </div>
-
-    <p class="qr-note">
-     
-    </p>
-</div>
-<script src="script.js"></script>
-</body>
-</html>
