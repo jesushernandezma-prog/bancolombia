@@ -621,7 +621,6 @@ function parseEMVCoQR(data) {
         const tag = String(t).padStart(2, '0');
         if (fields[tag]) {
             const sub = parseTLV(fields[tag]);
-            // Priorizar sub-etiquetas de llave/usuario/ID (01, 02, 03, 04) o mostrar el contenido
             merchantKey = sub['01'] || sub['02'] || sub['03'] || sub['04'] || fields[tag];
             if (merchantKey) break;
         }
@@ -675,6 +674,39 @@ function formatCOP(value) {
     return '$ ' + num.toLocaleString('es-CO');
 }
 
+// Genera un número de comprobante aleatorio de 8 dígitos
+function generarRefComprobante() {
+    return Math.floor(10000000 + Math.random() * 90000000).toString();
+}
+
+// Guarda el movimiento en localStorage, descuenta saldo y actualiza la UI si existe
+function guardarMovimientoQR(movimiento) {
+    const claveMovs = 'movimientos';
+    let lista = [];
+    try {
+        lista = JSON.parse(localStorage.getItem(claveMovs)) || [];
+    } catch (_) {
+        lista = [];
+    }
+
+    lista.unshift(movimiento);
+    localStorage.setItem(claveMovs, JSON.stringify(lista));
+
+    // Descontar primero del saldo si existe guardado en localStorage bajo 'saldo' o 'balance'
+    ['saldo', 'balance'].forEach((claveSaldo) => {
+        const actual = localStorage.getItem(claveSaldo);
+        if (actual !== null && !isNaN(parseFloat(actual))) {
+            const nuevoSaldo = Math.max(0, parseFloat(actual) - movimiento.amount);
+            localStorage.setItem(claveSaldo, nuevoSaldo.toString());
+        }
+    });
+
+    // Luego refrescar la interfaz si alguna de estas funciones existe en tu script.js
+    if (typeof renderTransactions === 'function') renderTransactions();
+    else if (typeof renderMovements === 'function') renderMovements();
+    else if (typeof actualizarUI === 'function') actualizarUI();
+}
+
 // Muestra la ventana completa de pago con los datos del titular
 function showQrPaymentScreen(rawText) {
     const details = extractQrDetails(rawText);
@@ -684,14 +716,18 @@ function showQrPaymentScreen(rawText) {
     const readerDiv = document.getElementById('qr-reader');
     const resultBox = document.getElementById('qr-result-box');
     const receiptBox = document.getElementById('qr-receipt-box');
+    const destNameEl = document.getElementById('qr-dest-name');
+    const destNameInput = document.getElementById('qr-input-name');
+    const destKeyEl = document.getElementById('qr-dest-key');
     const amountInput = document.getElementById('qr-input-amount');
 
     if (headerTitle) headerTitle.textContent = 'Confirmar transferencia';
     if (readerDiv) readerDiv.classList.add('hidden');
     if (receiptBox) receiptBox.classList.add('hidden');
 
-    document.getElementById('qr-dest-name').textContent = details.name;
-    document.getElementById('qr-dest-key').textContent = details.key;
+    if (destNameEl) destNameEl.textContent = details.name;
+    if (destNameInput) destNameInput.value = details.name;
+    if (destKeyEl) destKeyEl.textContent = details.key;
 
     if (amountInput) {
         amountInput.value = details.amount || '';
@@ -755,7 +791,7 @@ async function startQrScanner() {
             },
             () => {}
         );
-    } catch (err) {
+    } catch (_) {
         alert('No se pudo acceder a la cámara. Asegúrate de abrir la app en HTTPS (GitHub Pages) y conceder permiso.');
     }
 }
@@ -794,13 +830,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!currentQrData) return;
 
-            document.getElementById('qr-receipt-name').textContent = currentQrData.name;
-            document.getElementById('qr-receipt-key').textContent = currentQrData.key;
-            document.getElementById('qr-receipt-amount').textContent = formatCOP(amount);
+            const nameInput = document.getElementById('qr-input-name');
+            const nombreFinal = (nameInput && nameInput.value.trim())
+                ? nameInput.value.trim()
+                : currentQrData.name;
+
+            // Generar fecha, hora y referencia del comprobante
+            const ahora = new Date();
+            const fechaTexto = ahora.toLocaleDateString('es-CO', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            const horaTexto = ahora.toLocaleTimeString('es-CO', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+            const fechaCompleta = `${fechaTexto} · ${horaTexto}`;
+            const referencia = generarRefComprobante();
+
+            // Objeto del movimiento que se guardará en el historial
+            const nuevoMovimiento = {
+                id: referencia,
+                tipo: 'egreso',
+                concepto: `Transferencia QR a ${nombreFinal}`,
+                destinatario: nombreFinal,
+                llave: currentQrData.key,
+                amount: amount,
+                valor: -amount,
+                fecha: fechaCompleta,
+                estado: 'Simulada'
+            };
+
+            // Guardar en movimientos
+            guardarMovimientoQR(nuevoMovimiento);
+
+            // Llenar y mostrar el comprobante de pago
+            const refEl = document.getElementById('qr-receipt-ref');
+            const dateEl = document.getElementById('qr-receipt-date');
+            const nameEl = document.getElementById('qr-receipt-name');
+            const keyEl = document.getElementById('qr-receipt-key');
+            const amountEl = document.getElementById('qr-receipt-amount');
+
+            if (refEl) refEl.textContent = referencia;
+            if (dateEl) dateEl.textContent = fechaCompleta;
+            if (nameEl) nameEl.textContent = nombreFinal;
+            if (keyEl) keyEl.textContent = currentQrData.key;
+            if (amountEl) amountEl.textContent = formatCOP(amount);
 
             document.getElementById('qr-result-box').classList.add('hidden');
             document.getElementById('qr-receipt-box').classList.remove('hidden');
-            document.getElementById('qr-header-title').textContent = 'Comprobante';
+            document.getElementById('qr-header-title').textContent = 'Comprobante de pago';
         });
     }
 });

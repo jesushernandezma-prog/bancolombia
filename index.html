@@ -482,7 +482,7 @@ BANCOLOMBIA
     <!-- Toast -->
     <div id="toast" class="toast"></div>
 </div>
-<!-- Modal Escáner QR y Ventana de Pago (Solo Simulación) -->
+<!-- Modal Escáner QR y Ventana de Pago  -->
 <div id="qr-modal" class="qr-modal hidden">
     <div class="qr-header">
         <h3 id="qr-header-title">Escanear código QR</h3>
@@ -494,7 +494,7 @@ BANCOLOMBIA
 
     <!-- Paso 2: Ventana completa con datos del titular + campo para escribir el valor -->
     <div id="qr-result-box" class="qr-result-box hidden">
-        <span class="qr-badge">Simulación · Sin envío real</span>
+        <span class="qr-badge"></span>
 
         <div class="qr-info-group">
             <p class="qr-label">Titular / Comercio:</p>
@@ -519,21 +519,24 @@ BANCOLOMBIA
         </div>
 
         <button id="qr-pay-btn" type="button" class="qr-confirm-btn">
-            Realizar transferencia simulada
+        
         </button>
         <button id="qr-rescan-btn" type="button" class="qr-secondary-btn">
             Escanear otro QR
         </button>
     </div>
-
     <!-- Paso 3: Comprobante instantáneo de simulación -->
     <div id="qr-receipt-box" class="qr-result-box hidden">
         <span class="qr-badge">¡Transferencia simulada exitosa!</span>
+        <p class="qr-label">Comprobante No.</p>
+        <strong id="qr-receipt-ref">--</strong>
+        <p class="qr-label">Fecha y hora:</p>
+        <strong id="qr-receipt-date">--</strong>
         <p class="qr-label">Enviado a:</p>
         <strong id="qr-receipt-name">--</strong>
         <p class="qr-label">Llave / Destino:</p>
         <strong id="qr-receipt-key">--</strong>
-        <p class="qr-label">Valor:</p>
+        <p class="qr-label">Valor transferido:</p>
         <strong id="qr-receipt-amount">$ 0</strong>
 
         <button id="qr-done-btn" type="button" class="qr-confirm-btn">
@@ -541,9 +544,10 @@ BANCOLOMBIA
         </button>
     </div>
 
+    
+
     <p class="qr-note">
-        Apunta la cámara al código QR de un comercio, llave o usuario. No se realizará ningún movimiento de dinero real.
-    </p>
+        Apunta la cámara al código QR de un comercio, llave o usuario. No se realizará ningún movimiento de dinero real.>
 </div>
 <script src="script.js"></script>
 </body>
