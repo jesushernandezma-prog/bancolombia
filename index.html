@@ -1,588 +1,345 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#2C2A29">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#2C2A29" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Bancolombia · Cartera Virtual (Simulación)</title>
 
-    <!-- Configuración PWA para iPhone -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Billetera">
-    <link rel="apple-touch-icon" href="icon.svg">
-    <link rel="manifest" href="manifest.json">
+    <!-- Tipografías similares a Bancolombia -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-    <title>BANCOLOMBIA</title>
-    <!-- Tipografías inspiradas en Bancolombia (Open Sans + Plus Jakarta Sans) -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Librería para escanear códigos QR con la cámara -->
-<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-<link rel="stylesheet" href="styles.css">
+    <!-- Hoja de estilos separada -->
+    <link rel="stylesheet" href="styles.css?v=2" />
+
+    <!-- Librería para escáner QR -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
 
-<div class="mobile-shell">
-    <div
-    <!-- ================= PANTALLA COMPLETA DE INICIO DE SESIÓN ================= -->
-<div id="auth-screen" class="auth-screen">
-    <div class="sim-ribbon auth-ribbon" role="alert">
-        <span>⚠️ <strong>:</strong>QUE NO SE TE OLVIDE TU CLAVE</span>
-    </div>
+    <!-- ===== 1. PANTALLA DE INICIO DE SESIÓN ===== -->
+    <section id="auth-screen" class="auth-screen">
+        <div class="auth-badge">B</div>
+        <h1 class="auth-title">BANCOLOMBIA</h1>
+        <p id="auth-subtitle" class="auth-subtitle">
+            Primera vez: registra tu usuario y contraseña
+        </p>
 
-    <div class="auth-content">
-        <div class="auth-brand">
-            <div class="auth-logo">B</div>
-            <h1>BANCOLOMBIA</h1>
-            <p id="auth-subtitle">Ingresa tu usuario y código de 4 dígitos</p>
+        <!-- Muestra el usuario guardado cuando ya se registró anteriormente -->
+        <div id="auth-saved-user-box" class="auth-saved-user hidden">
+            <span class="auth-saved-label">Hola,</span>
+            <strong id="auth-saved-name">--</strong>
+            <button type="button" id="btn-change-user" class="link-btn">Cambiar usuario</button>
         </div>
 
-        <form id="auth-form" class="auth-form">
-            <label for="auth-user">Usuario</label>
-            <input type="text" id="auth-user" placeholder="Tu usuario" required autocomplete="username">
+        <form id="auth-form" class="auth-form" autocomplete="off">
+            <!-- Solo visible la primera vez -->
+            <div id="auth-user-group" class="auth-field">
+                <label for="auth-user">Usuario</label>
+                <input id="auth-user" type="text" placeholder="Crea tu usuario" autocomplete="username" />
+            </div>
 
-            <label for="auth-pin">Código de ingreso (4 dígitos)</label>
-            <input type="password" id="auth-pin" class="pin-input" placeholder="••••" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required>
-BANCOLOMBIA
-            <p id="auth-error" class="auth-error"></p>
-            <button type="submit" class="primary-full-btn">Ingresar</button>
+            <!-- Siempre visible -->
+            <div class="auth-field">
+                <label for="auth-pin">Contraseña / Código de ingreso</label>
+                <input id="auth-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required />
+            </div>
+
+            <p id="auth-error" class="auth-error" aria-live="polite"></p>
+            <button type="submit" id="auth-submit-btn" class="btn-primary">Ingresar</button>
         </form>
-    </div>
-</div>
-    <div class="sim-ribbon" role="alert">
-    </div>
+    </section>
 
-    <!-- Header principal -->
-    <header id="main-header" class="main-header">
-        <div class="header-top">
-            <div class="brand-area">
-                <div class="brand-dot" aria-hidden="true">B</div>
-                <div class="brand-text">
-                    <span class="greeting-sub" id="greeting-text">Hola,</span>
-                    <strong class="greeting-name">Jesús H.M</strong>
-                </div>
-            </div>
-            <div class="header-actions">
-                <button id="btn-notifications" class="icon-circle-btn" aria-label="Notificaciones">
-                    <span>🔔</span>
-                    <i class="notif-dot"></i>
-                </button>
-                <button id="btn-help" class="icon-circle-btn" aria-label="Ayuda">?</button>
-            </div>
-        </div>
-    </header>
+    <!-- ===== CONTENEDOR PRINCIPAL MÓVIL ===== -->
+    <div class="mobile-shell">
 
-    <!-- Header para sub-pantallas -->
-    <header id="subpage-header" class="subpage-header" style="display: none;">
-        <button id="btn-back" class="back-btn" aria-label="Volver">←</button>
-        <h2 id="subpage-title">Sección</h2>
-        <div style="width: 36px;"></div>
-    </header>
-
-    <!-- Contenido desplazable -->
-    <main class="scroll-content">
-
-        <!-- ================= VISTA 1: INICIO ================= -->
-        <section id="view-inicio" class="app-view active">
-            <div class="account-card">
-                <div class="account-top">
+        <!-- Cabecera principal (Solo en Inicio) -->
+        <header id="main-header" class="main-header">
+            <div class="header-row">
+                <div class="brand-wrap">
+                    <div class="brand-logo">B</div>
                     <div>
-                        <span class="account-type">Cuenta de Ahorros </span>
-                        <span class="account-num">Ahorros **** 4821</span>
+                        <div id="greeting-text" class="greeting-small">Hola,</div>
+                        <div id="header-user" class="greeting-name">Jesús H.M</div>
                     </div>
-                    <button id="btn-toggle-eye" class="eye-btn" aria-label="Ocultar o mostrar saldo">👁️</button>
                 </div>
-
-                <div class="account-balance-block">
-                    <span class="balance-label">Saldo disponible</span>
-                    <h1 id="home-disponible" class="balance-figure">$ 2.250.030,00</h1>
-                </div>
-
-                <div class="account-footer">
-                    <span id="home-total" class="total-text">Total: $ 2.650.030,00</span>
-                    <button class="yellow-pill-btn" data-view="view-tu-plata">Ver detalle ➔</button>
+                <div class="header-actions">
+                    <button id="btn-notifications" class="icon-btn" type="button" title="Notificaciones">🔔</button>
+                    <button id="btn-lock-app" class="icon-btn" type="button" title="Bloquear">🔒</button>
                 </div>
             </div>
+        </header>
 
-            <div class="section-block">
-                <h3 class="section-title">Transacciones y ahorro</h3>
+        <!-- Cabecera secundaria (Subpáginas) -->
+        <header id="subpage-header" class="subpage-header hidden">
+            <button id="btn-back" class="icon-btn" type="button" aria-label="Volver">←</button>
+            <h2 id="subpage-title">Sección</h2>
+        </header>
+
+        <!-- Área de pantallas -->
+        <main class="scroll-content">
+
+            <!-- ===== VISTA: INICIO ===== -->
+            <section id="view-inicio" class="app-view active">
+                <div class="card balance-card">
+                    <div class="balance-top">
+                        <span class="label-muted">Cuenta de Ahorros · **** 4821</span>
+                        <button id="btn-toggle-eye" class="eye-btn" type="button" aria-label="Ocultar o mostrar saldo">👁️</button>
+                    </div>
+                    <div id="home-disponible" class="balance-big">$ 1.250.000,00</div>
+                    <div class="balance-footer">
+                        <span id="home-total">Total: $ 1.650.000,00</span>
+                        <button class="pill-btn" type="button" data-view="view-transferir">Transferir →</button>
+                    </div>
+                </div>
+
+                <div class="section-title">¿Qué quieres hacer hoy?</div>
                 <div class="quick-grid">
-                    <button class="quick-tile" data-view="view-bolsillos">
-                        <div class="tile-icon">💼</div>
+                    <button class="quick-item" type="button" data-view="view-transferir">
+                        <span class="quick-icon">↗️</span>
+                        <span>Transferir</span>
+                    </button>
+                    <button class="quick-item" type="button" id="open-qr-btn">
+                        <span class="quick-icon">📷</span>
+                        <span>Escanear QR</span>
+                    </button>
+                    <button class="quick-item" type="button" data-view="view-bolsillos">
+                        <span class="quick-icon">💼</span>
                         <span>Bolsillos</span>
                     </button>
-                    <button class="quick-tile" data-view="view-metas">
-                        <div class="tile-icon">🎯</div>
-                        <span>Metas</span>
-                    </button>
-                    <button class="quick-tile" data-view="view-colchon">
-                        <div class="tile-icon">🛌</div>
+                    <button class="quick-item" type="button" data-view="view-colchon">
+                        <span class="quick-icon">🛌</span>
                         <span>Colchón</span>
                     </button>
-                    <button class="quick-tile" data-view="view-tarjeta">
-                        <div class="tile-icon">💳</div>
-                        <span>Tarjeta</span>
-                    </button>
-                    <button id="open-qr-btn" class="action-btn">
-        <span>Escanear QR</span>
-    </button>
-
-                    <!-- Busca tu contenedor de botones rápidos -->
-<div class="actions-grid"> <!-- o el nombre de tu clase -->
-
-    
-</div>
                 </div>
-            </div>
 
-            <div class="promo-banner">
-                <div class="promo-text">
-                    <h4>Paga tus facturas al instante</h4>
-                    <p>Agua, luz, internet, gas y recargas sin salir de casa.</p>
-                    <button class="yellow-pill-btn" data-view="view-servicios">Ir a servicios</button>
-                </div>
-                <div class="promo-icon" aria-hidden="true">⚡</div>
-            </div>
-
-            <div class="section-block">
                 <div class="section-header-row">
-                    <h3 class="section-title">Últimos movimientos</h3>
-                    <button class="link-yellow-btn" data-view="view-movimientos">Ver todos</button>
+                    <span class="section-title">Últimos movimientos</span>
+                    <button class="pill-btn" type="button" data-view="view-movimientos">Ver todos</button>
                 </div>
-                <ul class="movements-card" id="home-movements"></ul>
-            </div>
-        </section>
+                <ul id="home-movements" class="mov-list"></ul>
+            </section>
 
-        <!-- ================= VISTA 2: TU PLATA (MINIMALISTA Y PROFESIONAL) ================= -->
-        <section id="view-tu-plata" class="app-view">
-            <div class="wealth-hero">
-                <span class="wealth-label">PATRIMONIO TOTAL </span>
-                <h2 class="wealth-figure" id="tp-total">$6.650.030,00</h2>
-                <div class="distribution-bar" id="tp-bar" aria-label="Distribución del saldo"></div>
-                <div class="dist-legend">
-                    <span><i style="background:#FDDA24"></i>Disponible</span>
-                    <span><i style="background:#2C2A29"></i>Bolsillos</span>
-                    <span><i style="background:#00A859"></i>Metas</span>
-                    <span><i style="background:#6B7280"></i>Colchón</span>
+            <!-- ===== VISTA INDEPENDIENTE: HACER TRANSFERENCIA ===== -->
+            <section id="view-transferir" class="app-view">
+                <div class="card">
+                    <p class="page-intro">Ingresa los datos de la persona o cuenta a la que vas a enviar dinero.</p>
+
+                    <form id="transfer-form" class="form-stack">
+                        <div class="field-group">
+                            <label for="source-account" class="label-muted">Producto origen</label>
+                            <select id="source-account" class="input-clean"></select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="transfer-account" class="label-muted">Número de cuenta o usuario</label>
+                            <input
+                                id="transfer-account"
+                                class="input-clean"
+                                type="text"
+                                placeholder="Ej: 300 123 4567 o @usuario"
+                                required
+                            />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="transfer-amount" class="label-muted">Valor a transferir (COP)</label>
+                            <input
+                                id="transfer-amount"
+                                class="input-clean amount-input-big"
+                                type="number"
+                                min="1"
+                                inputmode="numeric"
+                                placeholder="0"
+                                required
+                            />
+                        </div>
+
+                        <div class="field-group">
+                            <label for="transfer-note" class="label-muted">Descripción (opcional)</label>
+                            <input
+                                id="transfer-note"
+                                class="input-clean"
+                                type="text"
+                                maxlength="60"
+                                placeholder="Ej: Pago de almuerzo, arriendo..."
+                            />
+                        </div>
+
+                        <p id="transfer-feedback" class="form-feedback" aria-live="polite"></p>
+                        <button type="submit" class="btn-primary">Transferir dinero</button>
+                    </form>
                 </div>
-            </div>
+            </section>
 
-            <h3 class="mini-section-heading">Distribución de tu dinero</h3>
-            <div class="pro-list">
-                <button class="pro-row" data-view="view-inicio">
-                    <div class="pro-row-left">
-                        <span class="pro-dot" style="background:#FDDA24"></span>
-                        <div>
-                            <strong>Saldo disponible</strong>
-                            <small id="tp-disp-pct">0% del total</small>
-                        </div>
-                    </div>
-                    <div class="pro-row-right">
-                        <strong id="tp-disponible">2.250.030,00</strong>
-                        <span class="chevron">›</span>
-                    </div>
-                </button>
-
-                <button class="pro-row" data-view="view-bolsillos">
-                    <div class="pro-row-left">
-                        <span class="pro-dot" style="background:#2C2A29"></span>
-                        <div>
-                            <strong>Bolsillos</strong>
-                            <small id="tp-bols-pct">0% del total</small>
-                        </div>
-                    </div>
-                    <div class="pro-row-right">
-                        <strong id="tp-bolsillos">$ 0,00</strong>
-                        <span class="chevron">›</span>
-                    </div>
-                </button>
-
-                <button class="pro-row" data-view="view-metas">
-                    <div class="pro-row-left">
-                        <span class="pro-dot" style="background:#00A859"></span>
-                        <div>
-                            <strong>Metas de ahorro</strong>
-                            <small id="tp-meta-pct">0% del total</small>
-                        </div>
-                    </div>
-                    <div class="pro-row-right">
-                        <strong id="tp-metas">$ 0,00</strong>
-                        <span class="chevron">›</span>
-                    </div>
-                </button>
-
-                <button class="pro-row" data-view="view-colchon">
-                    <div class="pro-row-left">
-                        <span class="pro-dot" style="background:#6B7280"></span>
-                        <div>
-                            <strong>Colchón</strong>
-                            <small id="tp-colc-pct">0% del total</small>
-                        </div>
-                    </div>
-                    <div class="pro-row-right">
-                        <strong id="tp-colchon">$ 0,00</strong>
-                        <span class="chevron">›</span>
-                    </div>
-                </button>
-            </div>
-
-            <div class="pro-actions-grid">
-                <button class="pro-action-btn" id="btn-tp-transfer">
-                    <span>↗</span> Transferir
-                </button>
-                <button class="pro-action-btn" data-view="view-movimientos">
-                    <span>≡</span> Movimientos
-                </button>
-            </div>
-
-            <button id="btn-reset-data" class="subtle-danger-btn">Reiniciar datos </button>
-        </section>
-
-        <!-- ================= VISTA 3: BOLSILLOS ================= -->
-        <section id="view-bolsillos" class="app-view">
-            <div class="account-card">
-                <span class="balance-label">Total en bolsillos</span>
-                <h2 class="balance-figure" id="bolsillos-total">$ 0,00</h2>
-            </div>
-            <form id="form-new-bolsillo" class="inline-form">
-                <input type="text" id="new-bolsillo-name" placeholder="Nuevo bolsillo (ej: Mercado)" required>
-                <button type="submit" class="yellow-pill-btn">+ Crear</button>
-            </form>
-            <div id="bolsillos-list" class="items-stack"></div>
-        </section>
-
-        <!-- ================= VISTA 4: METAS ================= -->
-        <section id="view-metas" class="app-view">
-            <div class="account-card">
-                <span class="balance-label">Total ahorrado en metas</span>
-                <h2 class="balance-figure" id="metas-total">$ 0,00</h2>
-            </div>
-            <form id="form-new-meta" class="stack-form">
-                <input type="text" id="new-meta-name" placeholder="Nombre de la meta (ej: Celular)" required>
-                <input type="number" id="new-meta-target" placeholder="Valor objetivo ($)" min="1000" inputmode="decimal" required>
-                <button type="submit" class="primary-full-btn">Crear meta</button>
-            </form>
-            <div id="metas-list" class="items-stack"></div>
-        </section>
-
-        <!-- ================= VISTA 5: COLCHÓN ================= -->
-        <section id="view-colchon" class="app-view">
-            <div class="account-card center-text">
-                <div class="hero-emoji">🛌</div>
-                <span class="balance-label">Plata guardada en tu Colchón</span>
-                <h2 class="balance-figure" id="colchon-amount">$ 0,00</h2>
-                <p class="helper-text">Reserva dinero aparte de tu saldo disponible para evitar gastos impulsivos.</p>
-            </div>
-            <form id="form-colchon" class="stack-form" onsubmit="return false;">
-                <input type="number" id="colchon-input" placeholder="¿Cuánto deseas mover? ($)" min="1" inputmode="decimal" required>
-                <div class="btn-pair">
-                    <button type="button" id="btn-colchon-in" class="primary-full-btn">Meter plata</button>
-                    <button type="button" id="btn-colchon-out" class="outline-full-btn">Sacar plata</button>
+            <!-- ===== VISTA INDEPENDIENTE: ESCANEAR QR Y CONFIRMACIÓN ===== -->
+            <section id="view-qr" class="app-view">
+                <!-- Paso 1: Lector de cámara -->
+                <div id="qr-scan-panel" class="card">
+                    <p class="page-intro">Apunta la cámara al código QR de la cuenta o comercio.</p>
+                    <div id="qr-reader" class="qr-reader-box"></div>
+                    <button id="btn-cancel-qr" class="btn-outline" type="button" style="margin-top:12px;">
+                        Cancelar
+                    </button>
                 </div>
-            </form>
-        </section>
 
-        <!-- ================= VISTA 6: TARJETAS ESTILO APPLE WALLET ================= -->
-        <section id="view-tarjeta" class="app-view">
-            <div class="wallet-switcher" role="tablist" aria-label="Seleccionar tarjeta">
-                <button class="wallet-tab active" data-card="debito">Débito</button>
-                <button class="wallet-tab" data-card="credito">Crédito</button>
-                <button class="wallet-tab" data-card="visa">Visa</button>
-            </div>
+                <!-- Paso 2: Pantalla con el nombre del dueño del QR + valor -->
+                <div id="qr-confirm-panel" class="card hidden">
+                    <span class="qr-detected-badge">Código QR detectado</span>
 
-            <div class="wallet-stack" id="wallet-stack">
-                <!-- Las tarjetas se renderizan y apilan dinámicamente desde JS -->
-            </div>
+                    <div class="qr-owner-box">
+                        <span class="label-muted">Vas a enviar dinero a</span>
+                        <strong id="qr-owner-name" class="qr-owner-name">--</strong>
+                        <span id="qr-owner-key" class="qr-owner-key">--</span>
+                    </div>
 
-            <!-- Indicador Listo para pagar -->
-            <button id="btn-ready-pay" class="ready-pay-btn">
-                <span class="nfc-wave">)))</span>
-                <span id="ready-pay-label">Listo para pagar</span>
+                    <form id="qr-pay-form" class="form-stack">
+                        <div class="field-group">
+                            <label for="qr-input-amount" class="label-muted">¿Cuánto vas a transferir? (COP)</label>
+                            <input
+                                id="qr-input-amount"
+                                class="input-clean amount-input-big"
+                                type="number"
+                                min="1"
+                                inputmode="numeric"
+                                placeholder="0"
+                                required
+                            />
+                        </div>
+
+                        <p id="qr-feedback" class="form-feedback" aria-live="polite"></p>
+                        <button type="submit" id="qr-pay-btn" class="btn-primary">Enviar dinero</button>
+                        <button type="button" id="qr-rescan-btn" class="btn-outline">Escanear otro QR</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ===== VISTA INDEPENDIENTE: COMPROBANTE ESTILO BANCOLOMBIA ===== -->
+            <section id="view-comprobante" class="app-view">
+                <article class="bc-receipt-page">
+                    <!-- Encabezado de éxito -->
+                    <div class="bc-rec-top">
+                        <div class="bc-check-circle" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#2C2A29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <h3 id="rec-status-title" class="bc-rec-title">¡Transferencia exitosa!</h3>
+                        <p class="bc-rec-number">Comprobante No. <span id="rec-ref">--</span></p>
+                        <p id="rec-date" class="bc-rec-date">--</p>
+                    </div>
+
+                    <!-- Valor transferido -->
+                    <div class="bc-rec-amount-block">
+                        <span class="bc-rec-label">Valor transferido</span>
+                        <strong id="rec-amount" class="bc-rec-amount">$ 0,00</strong>
+                    </div>
+
+                    <!-- Detalles de la transacción -->
+                    <div class="bc-rec-section">
+                        <div class="bc-rec-row">
+                            <span class="bc-rec-label">Producto destino</span>
+                            <strong id="rec-recipient" class="bc-rec-value">--</strong>
+                        </div>
+                        <div class="bc-rec-row">
+                            <span class="bc-rec-label">Cuenta / Usuario</span>
+                            <strong id="rec-account" class="bc-rec-value">--</strong>
+                        </div>
+                        <div class="bc-rec-row">
+                            <span class="bc-rec-label">Producto origen</span>
+                            <strong id="rec-origin" class="bc-rec-value">Cuenta de Ahorros **** 4821</strong>
+                        </div>
+                        <div class="bc-rec-row">
+                            <span class="bc-rec-label">Tipo de operación</span>
+                            <strong id="rec-type" class="bc-rec-value">Transferencia</strong>
+                        </div>
+                        <div class="bc-rec-row">
+                            <span class="bc-rec-label">Descripción</span>
+                            <strong id="rec-note" class="bc-rec-value">--</strong>
+                        </div>
+                        <div class="bc-rec-row no-border">
+                            <span class="bc-rec-label">Costo de la transacción</span>
+                            <strong class="bc-rec-value">$ 0,00</strong>
+                        </div>
+                    </div>
+
+                    <p class="bc-rec-sim-note">Simulación educativa · Sin movimiento de dinero real</p>
+
+                    <div class="form-stack" style="margin-top: 8px;">
+                        <button id="btn-copy-receipt" class="btn-outline" type="button">Copiar comprobante</button>
+                        <button id="btn-done-receipt" class="btn-primary" type="button">Listo</button>
+                    </div>
+                </article>
+            </section>
+
+            <!-- ===== VISTA: BOLSILLOS ===== -->
+            <section id="view-bolsillos" class="app-view">
+                <div class="card">
+                    <span class="label-muted">Total en bolsillos</span>
+                    <div id="bolsillos-total" class="balance-big">$ 0,00</div>
+                    <form id="form-new-bolsillo" class="form-stack">
+                        <input id="new-bolsillo-name" class="input-clean" type="text" placeholder="Nombre del nuevo bolsillo" required />
+                        <button type="submit" class="btn-primary">Crear bolsillo</button>
+                    </form>
+                </div>
+                <div id="bolsillos-list" class="form-stack"></div>
+            </section>
+
+            <!-- ===== VISTA: COLCHÓN ===== -->
+            <section id="view-colchon" class="app-view">
+                <div class="card">
+                    <span class="label-muted">Saldo en Colchón</span>
+                    <div id="colchon-amount" class="balance-big">$ 0,00</div>
+                    <div class="form-stack">
+                        <input id="colchon-input" class="input-clean" type="number" min="1" placeholder="Monto en COP" />
+                        <div class="btn-pair">
+                            <button id="btn-colchon-in" class="btn-primary" type="button">Guardar</button>
+                            <button id="btn-colchon-out" class="btn-outline" type="button">Sacar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== VISTA: MOVIMIENTOS ===== -->
+            <section id="view-movimientos" class="app-view">
+                <div class="filter-row">
+                    <button class="filter-pill active" type="button" data-filter="all">Todos</button>
+                    <button class="filter-pill" type="button" data-filter="positive">Ingresos</button>
+                    <button class="filter-pill" type="button" data-filter="negative">Egresos</button>
+                </div>
+                <ul id="all-movements" class="mov-list"></ul>
+            </section>
+
+        </main>
+
+        <!-- Barra de navegación inferior -->
+        <nav id="bottom-nav" class="bottom-nav">
+            <button class="nav-item active" type="button" data-view="view-inicio">
+                <span>🏠</span><span>Inicio</span>
             </button>
-
-            <div class="minimal-card-actions">
-                <button id="btn-toggle-card-data" class="minimal-action-btn">
-                    <span class="ma-icon">👁</span>
-                    <small id="lbl-card-data">Ver datos</small>
-                </button>
-                <button id="btn-freeze-card" class="minimal-action-btn">
-                    <span class="ma-icon">❄️</span>
-                    <small id="lbl-card-freeze">Congelar</small>
-                </button>
-                <button id="btn-card-pay-sim" class="minimal-action-btn">
-                    <span class="ma-icon">↗</span>
-                    <small>Transferir</small>
-                </button>
-            </div>
-
-            <div class="info-note">
-            </div>
-        </section>
-
-        <!-- ================= VISTA 7: SERVICIOS ================= -->
-        <section id="view-servicios" class="app-view">
-            <p class="helper-text" style="margin-bottom: 12px;">Elige un servicio para realizar un pago simulado:</p>
-            <div class="services-grid">
-                <button class="service-tile" data-service="Energía Eléctrica">💡<span>Energía</span></button>
-                <button class="service-tile" data-service="Agua y Alcantarillado">💧<span>Agua</span></button>
-                <button class="service-tile" data-service="Internet Hogar">🌐<span>Internet</span></button>
-                <button class="service-tile" data-service="Recarga Celular">📱<span>Recargas</span></button>
-                <button class="service-tile" data-service="Gas Natural">🔥<span>Gas</span></button>
-                <button class="service-tile" data-service="Transporte">🚌<span>Transporte</span></button>
-            </div>
-            <form id="form-service-pay" class="stack-form" style="display: none; margin-top: 16px;">
-                <h4 id="service-selected-title" class="form-title">Pagar servicio</h4>
-                <input type="text" id="service-ref" placeholder="Número de contrato o celular" required>
-                <input type="number" id="service-amount" placeholder="Valor a pagar ($)" min="1" inputmode="decimal" required>
-                <button type="submit" class="primary-full-btn">Pagar servicio (simulado)</button>
-            </form>
-        </section>
-
-        <!-- ================= VISTA 8: MOVIMIENTOS ================= -->
-        <section id="view-movimientos" class="app-view">
-            <div class="section-header-row">
-                <h3 class="section-title">Historial completo</h3>
-                <span class="count-pill" id="mov-count">0</span>
-            </div>
-            <div class="filter-pills">
-                <button class="filter-pill active" data-filter="all">Todos</button>
-                <button class="filter-pill" data-filter="positive">Ingresos</button>
-                <button class="filter-pill" data-filter="negative">Egresos</button>
-            </div>
-            <ul class="movements-card" id="all-movements"></ul>
-        </section>
-
-    </main>
-
-    <!-- Barra de navegación inferior móvil -->
-    <nav class="bottom-nav">
-        <button class="nav-item active" data-view="view-inicio">
-            <span class="nav-icon">🏠</span>
-            <small>Inicio</small>
-        </button>
-        <button class="nav-item" data-view="view-movimientos">
-            <span class="nav-icon">📄</span>
-            <small>Movimientos</small>
-        </button>
-        <div class="nav-fab-slot">
-            <button id="fab-send" class="nav-fab" aria-label="Transferir dinero">$</button>
-        </div>
-        <button class="nav-item" data-view="view-servicios">
-            <span class="nav-icon">⚡</span>
-            <small>Servicios</small>
-        </button>
-        <button class="nav-item" data-view="view-tu-plata">
-            <span class="nav-icon">💼</span>
-            <small>Tu plata</small>
-        </button>
-    </nav>
-
-    <!-- ================= VENTANA COMPLETA: TRANSFERIR DINERO + COMPROBANTE ESTILO BANCOLOMBIA ================= -->
-    <div id="send-modal" class="fullscreen-overlay" style="display: none;">
-        <div class="fullscreen-header">
-            <button id="close-modal" class="fs-back-btn" aria-label="Cerrar">←</button>
-            <h3 id="modal-title">Transferir dinero</h3>
-            <div style="width: 36px;"></div>
-        </div>
-
-        <div class="fullscreen-body">
-            <!-- Vista 1: Formulario completo -->
-            <form id="send-form" class="fs-form">
-                <div class="fs-field">
-                    <label for="source-account">¿De dónde sale el dinero?</label>
-                    <select id="source-account" required></select>
-                    <small class="fs-helper" id="source-balance-hint">Saldo disponible: $ 0,00</small>
-                </div>
-
-                <div class="fs-field">
-                    <label for="recipient">Destinatario (Nombre o número de cuenta/cel)</label>
-                    <input type="text" id="recipient" placeholder="Ej: María López - 300 123 4567" required>
-                </div>
-
-                <div class="fs-field">
-                    <label for="amount">Valor a enviar ($)</label>
-                    <input type="number" id="amount" placeholder="Ej: 50000" min="1" inputmode="decimal" required>
-                </div>
-
-                <div class="fs-field">
-                    <label for="note">Descripción (Opcional)</label>
-                    <input type="text" id="note" placeholder="Ej: Almuerzo">
-                </div>
-
-                <p id="send-feedback" class="feedback-msg"></p>
-
-                <button type="submit" class="primary-full-btn fs-submit-btn">Confirmar envío </button>
-            </form>
-
-            <!-- Vista 2: Comprobante de pago estilo Bancolombia -->
-            <div id="receipt-view" class="bc-receipt" style="display: none;">
-                <div class="bc-receipt-top">
-                    <div class="bc-receipt-brand">
-                        <span class="bc-brand-mark">B</span>
-                        <span>Comprobante </span>
-                    </div>
-                    
-                </div>
-
-                <div class="bc-receipt-hero">
-                    <div class="bc-check-circle">✓</div>
-                    <h4 id="rec-status-title">¡Transferencia exitosa!</h4>
-                    <p class="bc-receipt-subtitle" id="rec-date">-</p>
-                    <p class="bc-receipt-ref">Comprobante No. <strong id="rec-ref">-</strong></p>
-                </div>
-
-                <div class="bc-receipt-divider"></div>
-
-                <div class="bc-receipt-section">
-                    <span class="bc-sec-label">Valor de la transacción</span>
-                    <p class="bc-sec-amount" id="rec-amount">$ 0,00</p>
-                </div>
-
-                <div class="bc-receipt-divider"></div>
-
-                <div class="bc-receipt-section">
-                    <span class="bc-sec-label">Producto origen</span>
-                    <div class="bc-row"><span>Cuenta / origen</span><strong id="rec-origin">Cuenta de Ahorros **** 4821</strong></div>
-                    <div class="bc-row"><span>Titular</span><strong>72302560</strong></div>
-                </div>
-
-                <div class="bc-receipt-divider"></div>
-
-                <div class="bc-receipt-section">
-                    <span class="bc-sec-label">Producto destino</span>
-                    <div class="bc-row"><span>Para</span><strong id="rec-recipient">-</strong></div>
-                    
-                    <div class="bc-row"><span>Costo de la transacción</span><strong class="bc-free">$ 0,00</strong></div>
-                </div>
-
-                <div class="bc-receipt-actions">
-                    <button type="button" id="btn-copy-receipt" class="outline-full-btn">📋 Copiar comprobante</button>
-                    <button type="button" id="btn-done-receipt" class="primary-full-btn">Finalizar</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal elegante para mover plata en Bolsillos y Metas -->
-    <div id="amount-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-sheet">
-            <div class="sheet-handle"></div>
-            <div class="modal-header">
-                <h3 id="amount-modal-title">Mover dinero</h3>
-                <button id="close-amount-modal" class="close-btn" aria-label="Cerrar">✕</button>
-            </div>
-            <form id="amount-modal-form" class="stack-form" style="margin-bottom: 0;">
-                <p class="helper-text" id="amount-modal-subtitle"></p>
-                <input type="number" id="amount-modal-input" placeholder="Ingresa el valor ($)" min="1" inputmode="decimal" required>
-                <button type="submit" class="primary-full-btn">Confirmar movimiento</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Toast -->
-    <div id="toast" class="toast"></div>
-</div>
-<!-- Modal Escáner QR, Pago y Comprobante  -->
-<div id="qr-modal" class="qr-modal hidden">
-    <div class="qr-header">
-        <h3 id="qr-header-title">Escanear código QR</h3>
-        <button id="close-qr-btn" type="button">Cerrar</button>
-    </div>
-
-    <!-- Paso 1: Visor de la cámara -->
-    <div id="qr-reader">
+            <button class="nav-item" type="button" data-view="view-movimientos">
+                <span>📄</span><span>Movimientos</span>
+            </button>
+            <button class="nav-fab" type="button" data-view="view-transferir" title="Transferir">$</button>
+            <button class="nav-item" type="button" data-view="view-bolsillos">
+                <span>💼</span><span>Bolsillos</span>
+            </button>
+            <button class="nav-item" type="button" data-view="view-colchon">
+                <span>🛌</span><span>Colchón</span>
+            </button>
+        </nav>
 
     </div>
 
-    <!-- Paso 2: Confirmación con datos del titular y campo de valor -->
-    <div id="qr-result-box" class="qr-result-box hidden">
-       
+    <!-- Notificación flotante -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-        <div class="qr-info-group">
-            <label for="qr-input-name" class="qr-label">Titular / Destinatario:</label>
-            <input
-                type="text"
-                id="qr-input-name"
-                class="qr-amount-input"
-                placeholder="Nombre del destinatario"
-                style="font-size: 1rem;"
-            />
-        </div>
-
-        <div class="qr-info-group">
-            <p class="qr-label">Llave / Usuario / Token:</p>
-            <strong id="qr-dest-key">--</strong>
-        </div>
-
-        <div class="qr-info-group">
-            <label for="qr-input-amount" class="qr-label">¿Cuánto vas a transferir? (COP)</label>
-            <input
-                type="number"
-                id="qr-input-amount"
-                class="qr-amount-input"
-                placeholder="0"
-                min="1"
-                inputmode="numeric"
-            />
-        </div>
-
-        <button id="qr-pay-btn" type="button" class="qr-confirm-btn">
-            Realizar transferencia 
-        </button>
-        <button id="qr-rescan-btn" type="button" class="qr-secondary-btn">
-            Escanear otro QR
-        </button>
-    </div>
-
-   <!-- Paso 3: Comprobante estilo Bancolombia (Solo Simulación) -->
-    <div id="qr-receipt-box" class="qr-result-box bc-receipt-card hidden">
-        <!-- Encabezado de éxito -->
-        <div class="bc-receipt-top">
-            <div class="bc-check-circle" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#2C2A29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-            </div>
-            <h4 class="bc-receipt-title">¡Transferencia exitosa!</h4>
-            <p class="bc-receipt-subtitle">Comprobante No. <span id="qr-receipt-ref">--</span></p>
-            <p class="bc-receipt-date" id="qr-receipt-date">--</p>
-        </div>
-
-        <!-- Bloque de valor -->
-        <div class="bc-receipt-amount-box">
-            <span class="bc-receipt-label">Valor transferido</span>
-            <strong id="qr-receipt-amount" class="bc-receipt-amount">$ 0</strong>
-        </div>
-
-        <!-- Detalles de la transacción -->
-        <div class="bc-receipt-details">
-            <div class="bc-receipt-row">
-                <span class="bc-receipt-label">Producto destino</span>
-                <strong id="qr-receipt-name" class="bc-receipt-value">--</strong>
-            </div>
-
-            <div class="bc-receipt-row">
-                <span class="bc-receipt-label">Llave / Número</span>
-                <strong id="qr-receipt-key" class="bc-receipt-value">--</strong>
-            </div>
-
-            <div class="bc-receipt-row">
-                <span class="bc-receipt-label">Tipo de operación</span>
-                <strong class="bc-receipt-value">Transferencia QR</strong>
-            </div>
-
-            <div class="bc-receipt-row">
-                <span class="bc-receipt-label">Costo de la transacción</span>
-                <strong class="bc-receipt-value">$ 0</strong>
-            </div>
-        </div>
-
-        <!-- Aviso discreto de simulación -->
-        <p class="bc-receipt-sim-note">Simulación educativa · Sin movimiento real</p>
-
-        <!-- Botón de cierre -->
-        <button id="qr-done-btn" type="button" class="qr-confirm-btn">
-            Listo
-        </button>
-    </div>
+    <!-- JavaScript separado -->
+    <script src="script.js?v=4"></script>
+</body>
+</html>
